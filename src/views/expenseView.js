@@ -3,11 +3,9 @@ function sucesso(
   dados,
   status = 200
 ) {
-
   res
     .status(status)
     .json(dados);
-
 }
 
 function erro(
@@ -15,18 +13,14 @@ function erro(
   mensagem,
   status = 500
 ) {
-
   res
     .status(status)
     .json({
       erro: mensagem
     });
-
 }
 
 module.exports = {
-
   sucesso,
   erro
-
 };
