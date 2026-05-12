@@ -11,9 +11,11 @@
   "license": "commonjs",
   "dependencies": {
     "express": "^4.18.2",
+    "mysql2": "^3.22.3",
+    "sequelize": "^6.37.8",
     "uuid": "^9.0.0"
   },
-    "devDependencies": {
+  "devDependencies": {
     "nodemon": "^3.0.0"
   }
 }
