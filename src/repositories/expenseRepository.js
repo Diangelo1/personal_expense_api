@@ -1,49 +1,38 @@
-const fs = require('fs');
-const path = require('path');
-
-const filePath = path.join(__dirname, '../data/expenses.json');
-
-function readData() {
-  const data = fs.readFileSync(filePath);
-  return JSON.parse(data);
-}
-
-function writeData(data) {
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
-}
+const { Expense } = require('../models/expenseModel');
 
 module.exports = {
-  findAll() {
-    return readData();
+
+  async findAll() {
+    return Expense.findAll();
   },
 
-  findById(id) {
-    return readData().find(e => e.id === id);
+  async findById(id) {
+    return Expense.findByPk(id);
   },
 
-  save(expense) {
-    const data = readData();
-    data.push(expense);
-    writeData(data);
-    return expense;
+  async save(expense) {
+    return Expense.create(expense);
   },
 
-  update(id, updatedData) {
-    const data = readData();
-    const index = data.findIndex(e => e.id === id);
+  async update(id, updatedData) {
 
-    if (index === -1) return null;
+    const [rowsAffected] = await Expense.update(
+      updatedData,
+      {
+        where: { id }
+      }
+    );
 
-    data[index] = { ...data[index], ...updatedData };
-    writeData(data);
+    if (!rowsAffected) {
+      return null;
+    }
 
-    return data[index];
+    return Expense.findByPk(id);
   },
 
-  delete(id) {
-    const data = readData();
-    const filtered = data.filter(e => e.id !== id);
-
-    writeData(filtered);
+  async delete(id) {
+    return Expense.destroy({
+      where: { id }
+    });
   }
 };

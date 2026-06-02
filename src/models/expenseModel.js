@@ -1,15 +1,50 @@
-class Expense {
-  constructor({ id, title, amount, category, date, description, createdAt }) {
-    this.id = id;
-    this.title = title;
-    this.amount = amount;
-    this.category = category;
-    this.date = date;
-    this.description = description;
-    this.createdAt = createdAt;
-  }
-}
+const { DataTypes } = require('sequelize');
+const sequelize = require('../database/connection');
 
-module.exports = Expense;
+const Expense = sequelize.define('Expense', {
+
+  id: {
+    type: DataTypes.INTEGER,
+    autoIncrement: true,
+    primaryKey: true
+  },
+
+  title: {
+    type: DataTypes.STRING,
+    allowNull: false
+  },
+
+  amount: {
+    type: DataTypes.DECIMAL(10, 2),
+    allowNull: false,
+    validate: {
+      min: 0.01
+    }
+  },
+
+  category: {
+    type: DataTypes.STRING(50),
+    allowNull: false
+  },
+
+  date: {
+    type: DataTypes.DATEONLY,
+    allowNull: false
+  },
+
+  description: {
+    type: DataTypes.TEXT
+  },
+
+  createdAt: {
+    type: DataTypes.DATE,
+    defaultValue: DataTypes.NOW
+  }
+
+}, {
+  timestamps: false
+});
+
+module.exports = { Expense };
 
 /**/

@@ -1,11 +1,31 @@
+require('dotenv').config();
+
 const express = require('express');
 const routes = require('./routes/expenseRoutes');
+const initializeDatabase = require('./database/banco');
 
 const app = express();
 
 app.use(express.json());
 app.use(routes);
 
-app.listen(3000, () => {
-  console.log('Server running on http://localhost:3000');
-});
+async function startServer() {
+
+  try {
+
+    await initializeDatabase();
+
+    app.listen(3000, () => {
+      console.log('Servidor rodando na porta 3000');
+    });
+
+  } catch (error) {
+
+    console.error(
+      'Erro ao iniciar aplicação:',
+      error
+    );
+  }
+}
+
+startServer();

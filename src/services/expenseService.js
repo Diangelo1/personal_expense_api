@@ -1,74 +1,125 @@
-const { v4: uuidv4 } = require('uuid');
 const repository = require('../repositories/expenseRepository');
 
 function validate(expense) {
-  if (!expense.title) throw new Error('Title is required');
-  if (expense.amount <= 0) throw new Error('Amount must be greater than zero');
+
+  if (!expense.title || expense.title.trim() === '') {
+    throw new Error('Title is required');
+  }
+
+  if (
+    expense.amount === undefined ||
+    isNaN(expense.amount) ||
+    Number(expense.amount) <= 0
+  ) {
+    throw new Error('Amount must be greater than zero');
+  }
 
   const date = new Date(expense.date);
-  if (date > new Date()) throw new Error('Date cannot be in the future');
+
+  if (isNaN(date.getTime())) {
+    throw new Error('Invalid date');
+  }
+
+  if (date > new Date()) {
+    throw new Error('Date cannot be in the future');
+  }
+
+  if (!expense.category) {
+    throw new Error('Category is required');
+  }
 }
 
 module.exports = {
-  create(data) {
+
+  async create(data) {
+
     validate(data);
 
-    const newExpense = {
-      id: 'exp_' + uuidv4(),
+    return repository.save({
       ...data,
       createdAt: new Date()
-    };
-
-    return repository.save(newExpense);
+    });
   },
 
-  getAll(filters) {
-    let expenses = repository.findAll();
+  async getAll(filters = {}) {
+
+    let expenses = await repository.findAll();
 
     if (filters.category) {
-      expenses = expenses.filter(e => e.category === filters.category);
+      expenses = expenses.filter(
+        expense => expense.category === filters.category
+      );
     }
 
     if (filters.date) {
-      expenses = expenses.filter(e => e.date === filters.date);
+      expenses = expenses.filter(
+        expense => expense.date === filters.date
+      );
     }
 
     return expenses;
   },
 
-  getById(id) {
-    const expense = repository.findById(id);
-    if (!expense) throw new Error('Expense not found');
+  async getById(id) {
+
+    const expense = await repository.findById(id);
+
+    if (!expense) {
+      throw new Error('Expense not found');
+    }
+
     return expense;
   },
 
-  update(id, data) {
-    const existing = repository.findById(id);
-    if (!existing) throw new Error('Expense not found');
+  async update(id, data) {
 
-    validate({ ...existing, ...data });
+    const existing = await repository.findById(id);
+
+    if (!existing) {
+      throw new Error('Expense not found');
+    }
+
+    validate({
+      ...existing.dataValues,
+      ...data
+    });
 
     return repository.update(id, data);
   },
 
-  delete(id) {
-    const existing = repository.findById(id);
-    if (!existing) throw new Error('Expense not found');
+  async delete(id) {
 
-    repository.delete(id);
+    const existing = await repository.findById(id);
+
+    if (!existing) {
+      throw new Error('Expense not found');
+    }
+
+    return repository.delete(id);
   },
 
-  getTotal() {
-    const expenses = repository.findAll();
-    return expenses.reduce((sum, e) => sum + e.amount, 0);
+  async getTotal() {
+
+    const expenses = await repository.findAll();
+
+    return expenses.reduce(
+      (total, expense) => total + Number(expense.amount),
+      0
+    );
   },
 
-  getTotalByCategory() {
-    const expenses = repository.findAll();
+  async getTotalByCategory() {
 
-    return expenses.reduce((acc, e) => {
-      acc[e.category] = (acc[e.category] || 0) + e.amount;
-      return acc;
+    const expenses = await repository.findAll();
+
+    return expenses.reduce((accumulator, expense) => {
+
+      accumulator[expense.category] =
+        (accumulator[expense.category] || 0)
+        + Number(expense.amount);
+
+      return accumulator;
+
     }, {});
   }
 };
